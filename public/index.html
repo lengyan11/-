@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Interface</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        #player { width: 100%; height: 50px; background: #333; color: white; display: flex; align-items: center; justify-content: space-between; padding: 10px; }
+        #controls { display: flex; align-items: center; }
+        button { margin: 0 5px; }
+        #sniffer { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div id="player">
+        <div id="title">Audio Player</div>
+        <div id="controls">
+            <button id="play">Play</button>
+            <button id="pause">Pause</button>
+            <button id="stop">Stop</button>
+        </div>
+    </div>
+    <div id="sniffer">
+        <h2>Sniffer Functionality</h2>
+        <button id="start-sniffing">Start Sniffing</button>
+        <div id="sniff-results"></div>
+    </div>
+    <script>
+        const playButton = document.getElementById('play');
+        const pauseButton = document.getElementById('pause');
+        const stopButton = document.getElementById('stop');
+        const startSniffingButton = document.getElementById('start-sniffing');
+        const sniffResultsDiv = document.getElementById('sniff-results');
+
+        playButton.onclick = function() { console.log('Playing...'); };
+        pauseButton.onclick = function() { console.log('Paused.'); };
+        stopButton.onclick = function() { console.log('Stopped.'); };
+
+        startSniffingButton.onclick = function() {
+            sniffResultsDiv.innerHTML += '<p>Sniffing started...</p>';
+            // Add sniffing code here
+        };
+    </script>
+</body>
+</html>
