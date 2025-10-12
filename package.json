@@ -1,0 +1,1 @@
+{\n  "name": "qingliang-player",\n  "version": "1.0.0",\n  "description": "清量播放器，支持视频播放与网址嗅探",\n  "main": "server/sniff-server.js",\n  "scripts": {\n    "start": "node server/sniff-server.js"\n  },\n  "dependencies": {\n    "axios": "^0.27.2",\n    "cheerio": "^1.0.0-rc.10",\n    "cors": "^2.8.5",\n    "express": "^4.18.2"\n  }\n}
