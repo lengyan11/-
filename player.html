@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清量播放器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Tailwind 配置和自定义样式略，可根据需求添加 -->
+</head>
+<body class="font-inter bg-gray-50 text-dark min-h-screen">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-play-circle text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-primary">清量播放器</h1>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-6">
+
+        <!-- 网址嗅探功能区 -->
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-1">网址嗅探</label>
+            <div class="flex gap-2">
+                <input type="text" id="sniff-url" class="input-field flex-1" placeholder="输入网页链接进行视频嗅探...">
+                <button id="sniff-btn" class="btn-primary whitespace-nowrap">
+                    <i class="fa fa-search mr-1"></i> 嗅探视频
+                </button>
+            </div>
+            <div id="sniff-result" class="mt-3 text-sm text-gray-700"></div>
+        </div>
+
+        <!-- 主播放器区域 -->
+        <div class="relative bg-black rounded-xl overflow-hidden player-shadow mb-6 group">
+            <div id="main-player-container" class="aspect-video w-full bg-black relative">
+                <video id="main-player" class="w-full h-full object-contain" controls>
+                    您的浏览器不支持HTML5视频播放
+                </video>
+            </div>
+        </div>
+
+        <!-- 主视频源 URL 输入 -->
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-1">主视频源 URL</label>
+            <div class="flex gap-2">
+                <input type="text" id="main-url" class="input-field flex-1" placeholder="输入视频URL直接播放...">
+                <button id="play-main" class="btn-primary whitespace-nowrap">
+                    <i class="fa fa-play mr-1"></i> 播放
+                </button>
+            </div>
+        </div>
+    </main>
+    <script>
+        // 主播放器引用
+        const mainPlayer = document.getElementById('main-player');
+        const mainUrlInput = document.getElementById('main-url');
+        const playMainBtn = document.getElementById('play-main');
+
+        playMainBtn.addEventListener('click', playMainVideo);
+        mainUrlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') playMainVideo();
+        });
+
+        function playMainVideo() {
+            const url = mainUrlInput.value.trim();
+            if (!url) return;
+            mainPlayer.src = url;
+            mainPlayer.load();
+            mainPlayer.play();
+        }
+
+        // 嗅探功能
+        const sniffUrlInput = document.getElementById('sniff-url');
+        const sniffBtn = document.getElementById('sniff-btn');
+        const sniffResult = document.getElementById('sniff-result');
+
+        sniffBtn.addEventListener('click', sniffVideoUrls);
+
+        function sniffVideoUrls() {
+            const pageUrl = sniffUrlInput.value.trim();
+            if (!pageUrl) return alert('请输入网页链接');
+            sniffResult.innerHTML = '嗅探中...';
+            fetch('/api/sniff?url=' + encodeURIComponent(pageUrl))
+              .then(res => res.json())
+              .then(data => {
+                if (data.videoUrls && data.videoUrls.length > 0) {
+                    sniffResult.innerHTML = '发现以下视频资源：<br>' +
+                      data.videoUrls.map((url, i) =>
+                        `<button class="btn-secondary m-1" onclick="setMainUrl('${url}')">播放${i + 1}</button>
+                        <span class="text-xs break-all">${url}</span>`
+                      ).join('<br>');
+                    setMainUrl(data.videoUrls[0]);
+                } else {
+                    sniffResult.innerHTML = '<span class="text-red-500">未嗅探到视频资源</span>';
+                }
+              })
+              .catch(() => sniffResult.innerHTML = '<span class="text-red-500">嗅探失败，请检查网页链接或稍后再试</span>');
+        }
+        function setMainUrl(url) {
+            mainUrlInput.value = url;
+            playMainVideo();
+        }
+    </script>
+</body>
+</html>
